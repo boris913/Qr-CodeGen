@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="android-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#007AFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5856D6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="48" fill="url(#android-grad)"/>
+  <rect x="28" y="28" width="52" height="52" rx="13" fill="white" opacity="0.95"/>
+  <rect x="38" y="38" width="32" height="32" rx="8" fill="url(#android-grad)"/>
+  <rect x="48" y="48" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="112" y="28" width="52" height="52" rx="13" fill="white" opacity="0.95"/>
+  <rect x="122" y="38" width="32" height="32" rx="8" fill="url(#android-grad)"/>
+  <rect x="132" y="48" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="28" y="112" width="52" height="52" rx="13" fill="white" opacity="0.95"/>
+  <rect x="38" y="122" width="32" height="32" rx="8" fill="url(#android-grad)"/>
+  <rect x="48" y="132" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="92" y="92" width="22" height="22" rx="5.5" fill="white" opacity="0.95"/>
+  <rect x="112" y="78" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="78" y="112" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="128" y="128" width="16" height="16" rx="4" fill="white" opacity="0.95"/>
+  <rect x="78" y="78" width="12" height="12" rx="3" fill="white" opacity="0.95"/>
+</svg>

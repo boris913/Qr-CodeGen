@@ -15,7 +15,7 @@ export default function Hero() {
       <div className="mx-auto max-w-4xl text-center">
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
           <Sparkles className="h-4 w-4" />
-          <span>Nouveau : QR codes animés et dynamiques</span>
+          <span>100% Gratuit - Aucune inscription requise</span>
         </div>
 
         <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
@@ -27,8 +27,9 @@ export default function Hero() {
         </h1>
 
         <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-slate-600">
-          Générez, personnalisez et téléchargez des QR codes gratuits pour votre site web,
-          vos réseaux sociaux, cartes de visite, WiFi et bien plus encore.
+          Générez, personnalisez et téléchargez des QR codes gratuits pour votre
+          site web, vos réseaux sociaux, cartes de visite, WiFi et bien plus
+          encore.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -57,7 +58,7 @@ export default function Hero() {
         <div className="mt-16 grid grid-cols-3 gap-8 border-t border-slate-200 pt-8">
           {[
             { value: "10M+", label: "QR codes créés" },
-            { value: "50+", label: "Types disponibles" },
+            { value: "16", label: "Types disponibles" },
             { value: "100%", label: "Gratuit" },
           ].map((stat) => (
             <div key={stat.label} className="text-center">

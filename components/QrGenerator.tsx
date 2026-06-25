@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Globe, FileText, Image, Video, Contact, Wifi, UtensilsCrossed, Briefcase, Music, List, Smartphone, Ticket, MessageCircle, Instagram, Facebook, Share2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,85 +12,207 @@ import QrPreview from "./QrPreview";
 // Type-specific form configurations
 const typeConfigs: Record<
   QrType,
-  { fields: { name: string; label: string; placeholder: string; type?: string }[] }
+  {
+    fields: {
+      name: string;
+      label: string;
+      placeholder: string;
+      type?: string;
+    }[];
+  }
 > = {
   url: {
-    fields: [{ name: "url", label: "URL du site", placeholder: "https://exemple.com" }],
+    fields: [
+      { name: "url", label: "URL du site", placeholder: "https://exemple.com" },
+    ],
   },
   pdf: {
-    fields: [{ name: "url", label: "Lien PDF", placeholder: "https://exemple.com/document.pdf" }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien PDF",
+        placeholder: "https://exemple.com/document.pdf",
+      },
+    ],
   },
   image: {
-    fields: [{ name: "url", label: "Lien de l'image", placeholder: "https://exemple.com/image.jpg" }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien de l'image",
+        placeholder: "https://exemple.com/image.jpg",
+      },
+    ],
   },
   video: {
-    fields: [{ name: "url", label: "Lien vidéo (YouTube, Vimeo...)", placeholder: "https://youtube.com/watch?v=..." }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien vidéo (YouTube, Vimeo...)",
+        placeholder: "https://youtube.com/watch?v=...",
+      },
+    ],
   },
   vcard: {
     fields: [
       { name: "firstName", label: "Prénom", placeholder: "Jean" },
       { name: "lastName", label: "Nom", placeholder: "Dupont" },
-      { name: "phone", label: "Téléphone", placeholder: "+33 6 12 34 56 78" },
-      { name: "email", label: "Email", placeholder: "jean.dupont@email.com" },
+      {
+        name: "phone",
+        label: "Téléphone",
+        placeholder: "+33 6 12 34 56 78",
+      },
+      {
+        name: "email",
+        label: "Email",
+        placeholder: "jean.dupont@email.com",
+      },
       { name: "company", label: "Entreprise", placeholder: "Ma Société" },
-      { name: "website", label: "Site web", placeholder: "https://exemple.com" },
+      {
+        name: "website",
+        label: "Site web",
+        placeholder: "https://exemple.com",
+      },
     ],
   },
   wifi: {
     fields: [
-      { name: "ssid", label: "Nom du réseau (SSID)", placeholder: "MonWiFi" },
-      { name: "password", label: "Mot de passe", placeholder: "••••••••", type: "password" },
+      {
+        name: "ssid",
+        label: "Nom du réseau (SSID)",
+        placeholder: "MonWiFi",
+      },
+      {
+        name: "password",
+        label: "Mot de passe",
+        placeholder: "••••••••",
+        type: "password",
+      },
     ],
   },
   menu: {
-    fields: [{ name: "url", label: "Lien du menu", placeholder: "https://restaurant.com/menu" }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien du menu",
+        placeholder: "https://restaurant.com/menu",
+      },
+    ],
   },
   business: {
     fields: [
-      { name: "name", label: "Nom de l'entreprise", placeholder: "Ma Société" },
-      { name: "address", label: "Adresse", placeholder: "123 Rue Principale, Paris" },
-      { name: "phone", label: "Téléphone", placeholder: "+33 1 23 45 67 89" },
-      { name: "website", label: "Site web", placeholder: "https://exemple.com" },
+      {
+        name: "name",
+        label: "Nom de l'entreprise",
+        placeholder: "Ma Société",
+      },
+      {
+        name: "address",
+        label: "Adresse",
+        placeholder: "123 Rue Principale, Paris",
+      },
+      {
+        name: "phone",
+        label: "Téléphone",
+        placeholder: "+33 1 23 45 67 89",
+      },
+      {
+        name: "website",
+        label: "Site web",
+        placeholder: "https://exemple.com",
+      },
     ],
   },
   mp3: {
-    fields: [{ name: "url", label: "Lien audio", placeholder: "https://exemple.com/audio.mp3" }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien audio",
+        placeholder: "https://exemple.com/audio.mp3",
+      },
+    ],
   },
   links: {
-    fields: [{ name: "url", label: "Page de liens", placeholder: "https://linktr.ee/..." }],
+    fields: [
+      {
+        name: "url",
+        label: "Page de liens",
+        placeholder: "https://linktr.ee/...",
+      },
+    ],
   },
   app: {
     fields: [
-      { name: "appStore", label: "App Store", placeholder: "https://apps.apple.com/..." },
-      { name: "playStore", label: "Play Store", placeholder: "https://play.google.com/..." },
+      {
+        name: "appStore",
+        label: "App Store",
+        placeholder: "https://apps.apple.com/...",
+      },
+      {
+        name: "playStore",
+        label: "Play Store",
+        placeholder: "https://play.google.com/...",
+      },
     ],
   },
   coupon: {
     fields: [
       { name: "code", label: "Code promo", placeholder: "PROMO20" },
-      { name: "url", label: "Lien (optionnel)", placeholder: "https://exemple.com/offre" },
+      {
+        name: "url",
+        label: "Lien (optionnel)",
+        placeholder: "https://exemple.com/offre",
+      },
     ],
   },
   whatsapp: {
     fields: [
-      { name: "phone", label: "Numéro WhatsApp", placeholder: "+33 6 12 34 56 78" },
-      { name: "message", label: "Message pré-rempli", placeholder: "Bonjour, je suis intéressé par..." },
+      {
+        name: "phone",
+        label: "Numéro WhatsApp",
+        placeholder: "+33 6 12 34 56 78",
+      },
+      {
+        name: "message",
+        label: "Message pré-rempli",
+        placeholder: "Bonjour, je suis intéressé par...",
+      },
     ],
   },
   instagram: {
-    fields: [{ name: "username", label: "Nom d'utilisateur", placeholder: "moncompte" }],
+    fields: [
+      {
+        name: "username",
+        label: "Nom d'utilisateur",
+        placeholder: "moncompte",
+      },
+    ],
   },
   facebook: {
-    fields: [{ name: "url", label: "Lien Facebook", placeholder: "https://facebook.com/..." }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien Facebook",
+        placeholder: "https://facebook.com/...",
+      },
+    ],
   },
   social: {
-    fields: [{ name: "url", label: "Lien page sociale", placeholder: "https://..." }],
+    fields: [
+      {
+        name: "url",
+        label: "Lien page sociale",
+        placeholder: "https://...",
+      },
+    ],
   },
 };
 
 export default function QrGenerator() {
   const [selectedType, setSelectedType] = useState<QrType>("url");
-  const [formData, setFormData] = useState<Record<string, string>>({ url: "" });
+  const [formData, setFormData] = useState<Record<string, string>>({
+    url: "https://exemple.com",
+  });
   const [qrData, setQrData] = useState("https://exemple.com");
   const [qrStyle, setQrStyle] = useState<QrStyle>({
     foregroundColor: "#000000",
@@ -102,11 +223,12 @@ export default function QrGenerator() {
 
   const handleTypeChange = (type: QrType) => {
     setSelectedType(type);
-    setFormData({});
     const config = typeConfigs[type];
-    if (config.fields.length > 0) {
-      setFormData({ [config.fields[0].name]: "" });
-    }
+    const newFormData: Record<string, string> = {};
+    config.fields.forEach((field) => {
+      newFormData[field.name] = "";
+    });
+    setFormData(newFormData);
   };
 
   const handleInputChange = (name: string, value: string) => {
@@ -114,7 +236,6 @@ export default function QrGenerator() {
   };
 
   const generateQrData = useCallback(() => {
-    const config = typeConfigs[selectedType];
     const values = formData;
 
     switch (selectedType) {
@@ -133,7 +254,8 @@ export default function QrGenerator() {
           "BEGIN:VCARD",
           "VERSION:3.0",
           `FN:${values.firstName || ""} ${values.lastName || ""}`,
-          `TEL:${values.phone || ""}`,
+          `N:${values.lastName || ""};${values.firstName || ""};;;`,
+          `TEL;TYPE=CELL:${values.phone || ""}`,
           `EMAIL:${values.email || ""}`,
           `ORG:${values.company || ""}`,
           `URL:${values.website || ""}`,
@@ -151,7 +273,8 @@ export default function QrGenerator() {
           "BEGIN:VCARD",
           "VERSION:3.0",
           `FN:${values.name || ""}`,
-          `ADR:;;${values.address || ""}`,
+          `N:${values.name || ""};;;`,
+          `ADR:;;${values.address || ""};;;;`,
           `TEL:${values.phone || ""}`,
           `URL:${values.website || ""}`,
           "END:VCARD",
@@ -163,12 +286,18 @@ export default function QrGenerator() {
         return values.url || "https://exemple.com";
 
       case "app": {
-        const appLinks = [values.appStore, values.playStore].filter(Boolean).join("\n");
-        return appLinks || "https://exemple.com";
+        return (
+          values.appStore ||
+          values.playStore ||
+          "https://exemple.com"
+        );
       }
 
       case "coupon":
-        return values.url || `https://exemple.com?code=${values.code || ""}`;
+        return (
+          values.url ||
+          `https://exemple.com?code=${values.code || ""}`
+        );
 
       case "whatsapp": {
         const phone = (values.phone || "").replace(/\D/g, "");
@@ -197,16 +326,20 @@ export default function QrGenerator() {
           Générez votre QR code
         </h2>
         <p className="mt-2 text-slate-600">
-          Choisissez un type, remplissez les informations et personnalisez votre QR code
+          Choisissez un type, remplissez les informations et personnalisez votre
+          QR code
         </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Panel - Type & Form */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="space-y-6 lg:col-span-7">
           <Card className="border-slate-200 shadow-sm">
-            <CardContent className="p-6 space-y-6">
-              <TypeSelector selectedType={selectedType} onSelect={handleTypeChange} />
+            <CardContent className="space-y-6 p-6">
+              <TypeSelector
+                selectedType={selectedType}
+                onSelect={handleTypeChange}
+              />
 
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
@@ -215,7 +348,10 @@ export default function QrGenerator() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {config.fields.map((field) => (
                     <div key={field.name} className="space-y-2">
-                      <Label htmlFor={field.name} className="text-sm text-slate-700">
+                      <Label
+                        htmlFor={field.name}
+                        className="text-sm text-slate-700"
+                      >
                         {field.label}
                       </Label>
                       <Input
@@ -223,7 +359,9 @@ export default function QrGenerator() {
                         type={field.type || "text"}
                         placeholder={field.placeholder}
                         value={formData[field.name] || ""}
-                        onChange={(e) => handleInputChange(field.name, e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange(field.name, e.target.value)
+                        }
                         className="border-slate-300 focus:border-blue-500 focus:ring-blue-500"
                       />
                     </div>
@@ -251,18 +389,24 @@ export default function QrGenerator() {
                 <h3 className="mb-6 text-center text-lg font-semibold text-slate-900">
                   Aperçu
                 </h3>
-                <QrPreview data={qrData} type={selectedType} style={qrStyle} />
+                <QrPreview
+                  data={qrData}
+                  type={selectedType}
+                  style={qrStyle}
+                />
               </CardContent>
             </Card>
 
             {/* Quick tips */}
             <div className="mt-6 rounded-xl bg-blue-50 p-4">
               <h4 className="mb-2 text-sm font-semibold text-blue-900">
-                Conseils d'utilisation
+                Conseils d&apos;utilisation
               </h4>
               <ul className="space-y-1 text-sm text-blue-700">
                 <li>• Testez toujours votre QR code avant impression</li>
-                <li>• Utilisez un contraste élevé pour une meilleure lisibilité</li>
+                <li>
+                  • Utilisez un contraste élevé pour une meilleure lisibilité
+                </li>
                 <li>• Gardez une marge blanche autour du QR code</li>
                 <li>• Téléchargez en PNG pour une qualité maximale</li>
               </ul>

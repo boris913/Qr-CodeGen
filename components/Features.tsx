@@ -22,7 +22,7 @@ const features = [
     icon: Download,
     title: "Téléchargement multiple",
     description:
-      "Exportez vos QR codes en PNG, JPG ou SVG avec une résolution optimale pour l'impression.",
+      "Exportez vos QR codes en PNG ou JPG avec une résolution optimale pour l'impression.",
   },
   {
     icon: Pencil,
@@ -64,7 +64,10 @@ const features = [
 
 export default function Features() {
   return (
-    <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <section
+      id="features"
+      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
+    >
       <div className="mb-16 text-center">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900">
           Fonctionnalités puissantes

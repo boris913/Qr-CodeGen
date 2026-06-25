@@ -12,8 +12,6 @@ export interface QrStyle {
   dotStyle: "square" | "rounded" | "dots";
   cornerStyle: "square" | "rounded" | "circle";
   logo?: string;
-  frameText?: string;
-  frameColor?: string;
 }
 
 interface QrCustomizerProps {
@@ -22,12 +20,25 @@ interface QrCustomizerProps {
 }
 
 const presetColors = [
-  "#000000", "#1e40af", "#7c3aed", "#db2777", "#dc2626",
-  "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#4f46e5",
+  "#000000",
+  "#1e40af",
+  "#7c3aed",
+  "#db2777",
+  "#dc2626",
+  "#ea580c",
+  "#ca8a04",
+  "#16a34a",
+  "#0891b2",
+  "#4f46e5",
 ];
 
-export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
-  const [activeTab, setActiveTab] = useState<"colors" | "style" | "logo">("colors");
+export default function QrCustomizer({
+  style,
+  onChange,
+}: QrCustomizerProps) {
+  const [activeTab, setActiveTab] = useState<"colors" | "style" | "logo">(
+    "colors"
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const updateStyle = (updates: Partial<QrStyle>) => {
@@ -83,7 +94,7 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
 
       {/* Colors Tab */}
       {activeTab === "colors" && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="animate-fade-in space-y-4">
           <div className="space-y-2">
             <Label className="text-sm text-slate-700">Couleur du QR</Label>
             <div className="flex flex-wrap gap-2">
@@ -94,7 +105,7 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
                   className={cn(
                     "h-8 w-8 rounded-full border-2 transition-all",
                     style.foregroundColor === color
-                      ? "border-slate-900 scale-110"
+                      ? "scale-110 border-slate-900"
                       : "border-transparent hover:scale-105"
                   )}
                   style={{ backgroundColor: color }}
@@ -104,7 +115,9 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
                 <input
                   type="color"
                   value={style.foregroundColor}
-                  onChange={(e) => updateStyle({ foregroundColor: e.target.value })}
+                  onChange={(e) =>
+                    updateStyle({ foregroundColor: e.target.value })
+                  }
                   className="h-8 w-8 cursor-pointer rounded-full border-2 border-slate-200 p-0"
                 />
               </div>
@@ -130,7 +143,9 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
               <input
                 type="color"
                 value={style.backgroundColor}
-                onChange={(e) => updateStyle({ backgroundColor: e.target.value })}
+                onChange={(e) =>
+                  updateStyle({ backgroundColor: e.target.value })
+                }
                 className="h-8 w-8 cursor-pointer rounded-lg border-2 border-slate-200 p-0"
               />
             </div>
@@ -140,7 +155,7 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
 
       {/* Style Tab */}
       {activeTab === "style" && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="animate-fade-in space-y-4">
           <div className="space-y-2">
             <Label className="text-sm text-slate-700">Style des points</Label>
             <div className="grid grid-cols-3 gap-2">
@@ -155,7 +170,11 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
                       : "border-slate-200 text-slate-600 hover:border-slate-300"
                   )}
                 >
-                  {s === "square" ? "Carré" : s === "rounded" ? "Arrondi" : "Points"}
+                  {s === "square"
+                    ? "Carré"
+                    : s === "rounded"
+                      ? "Arrondi"
+                      : "Points"}
                 </button>
               ))}
             </div>
@@ -175,7 +194,11 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
                       : "border-slate-200 text-slate-600 hover:border-slate-300"
                   )}
                 >
-                  {s === "square" ? "Carré" : s === "rounded" ? "Arrondi" : "Cercle"}
+                  {s === "square"
+                    ? "Carré"
+                    : s === "rounded"
+                      ? "Arrondi"
+                      : "Cercle"}
                 </button>
               ))}
             </div>
@@ -185,11 +208,12 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
 
       {/* Logo Tab */}
       {activeTab === "logo" && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="animate-fade-in space-y-4">
           <div className="space-y-2">
             <Label className="text-sm text-slate-700">Logo central</Label>
             {style.logo ? (
               <div className="relative inline-block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={style.logo}
                   alt="Logo"
@@ -208,7 +232,9 @@ export default function QrCustomizer({ style, onChange }: QrCustomizerProps) {
                 className="flex h-20 w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 transition-colors hover:border-blue-400 hover:bg-blue-50"
               >
                 <Upload className="h-6 w-6 text-slate-400" />
-                <span className="text-sm text-slate-500">Uploader un logo</span>
+                <span className="text-sm text-slate-500">
+                  Uploader un logo
+                </span>
               </button>
             )}
             <input

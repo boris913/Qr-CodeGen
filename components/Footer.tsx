@@ -18,8 +18,8 @@ export default function Footer() {
               </span>
             </a>
             <p className="text-sm leading-relaxed text-slate-600">
-              La solution moderne et gratuite pour créer des QR codes personnalisés
-              pour tous vos besoins professionnels et personnels.
+              La solution moderne et gratuite pour créer des QR codes
+              personnalisés pour tous vos besoins professionnels et personnels.
             </p>
           </div>
 
@@ -94,7 +94,7 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#" className="transition-colors hover:text-blue-600">
-                  Conditions d'utilisation
+                  Conditions d&apos;utilisation
                 </a>
               </li>
               <li>
@@ -108,10 +108,11 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
           <p className="text-sm text-slate-500">
-            © 2024 QRGen. Tous droits réservés.
+            © 2026 QRGen. Tous droits réservés.
           </p>
           <p className="flex items-center gap-1 text-sm text-slate-500">
-            Fait avec <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" /> en France
+            Fait avec{" "}
+            <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" /> par Baudouin_dev
           </p>
         </div>
       </div>

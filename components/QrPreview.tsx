@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import QRCode from "qrcode";
 import { Download, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,31 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
   const [copied, setCopied] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
+  const drawRoundedRect = useCallback(
+    (
+      ctx: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number
+    ) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      ctx.fill();
+    },
+    []
+  );
+
   useEffect(() => {
     if (!data || !canvasRef.current) return;
 
@@ -27,11 +52,20 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
       try {
         const canvas = canvasRef.current!;
         const ctx = canvas.getContext("2d")!;
+        const size = 600;
 
-        // Generate base QR code
+        // Setup main canvas
+        canvas.width = size;
+        canvas.height = size;
+
+        // Fill background
+        ctx.fillStyle = style.backgroundColor;
+        ctx.fillRect(0, 0, size, size);
+
+        // Generate base QR code on temp canvas
         const qrCanvas = document.createElement("canvas");
         await QRCode.toCanvas(qrCanvas, data, {
-          width: 600,
+          width: size,
           margin: 2,
           color: {
             dark: style.foregroundColor,
@@ -40,18 +74,8 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
           errorCorrectionLevel: style.logo ? "H" : "M",
         });
 
-        // Setup main canvas
-        const size = 600;
-        canvas.width = size;
-        canvas.height = size;
-
-        // Fill background
-        ctx.fillStyle = style.backgroundColor;
-        ctx.fillRect(0, 0, size, size);
-
-        // Apply dot style modifications
-        if (style.dotStyle !== "square" || style.cornerStyle !== "square") {
-          // Draw with custom styling
+        // If using custom styles, process pixel by pixel
+        if (style.dotStyle !== "square") {
           const tempCanvas = document.createElement("canvas");
           tempCanvas.width = size;
           tempCanvas.height = size;
@@ -60,26 +84,41 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
 
           const imageData = tempCtx.getImageData(0, 0, size, size);
           const pixels = imageData.data;
-          const moduleSize = size / (qrCanvas.width / 4); // Approximate module size
 
+          // Clear and refill background
           ctx.fillStyle = style.backgroundColor;
           ctx.fillRect(0, 0, size, size);
 
-          for (let y = 0; y < size; y += 4) {
-            for (let x = 0; x < size; x += 4) {
+          const moduleSize = 4; // Process every 4 pixels for performance
+
+          for (let y = 0; y < size; y += moduleSize) {
+            for (let x = 0; x < size; x += moduleSize) {
               const i = (y * size + x) * 4;
               const isDark = pixels[i] < 128;
 
               if (isDark) {
                 ctx.fillStyle = style.foregroundColor;
-                const dotSize = 3.5;
+                const dotSize = moduleSize - 0.5;
 
                 if (style.dotStyle === "dots") {
                   ctx.beginPath();
-                  ctx.arc(x + 2, y + 2, dotSize / 2, 0, Math.PI * 2);
+                  ctx.arc(
+                    x + moduleSize / 2,
+                    y + moduleSize / 2,
+                    dotSize / 2,
+                    0,
+                    Math.PI * 2
+                  );
                   ctx.fill();
                 } else if (style.dotStyle === "rounded") {
-                  roundRect(ctx, x, y, dotSize, dotSize, 1);
+                  drawRoundedRect(
+                    ctx,
+                    x,
+                    y,
+                    dotSize,
+                    dotSize,
+                    moduleSize / 4
+                  );
                 } else {
                   ctx.fillRect(x, y, dotSize, dotSize);
                 }
@@ -87,6 +126,7 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
             }
           }
         } else {
+          // Standard square style - just draw the QR code
           ctx.drawImage(qrCanvas, 0, 0, size, size);
         }
 
@@ -94,26 +134,29 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
         if (style.logo) {
           const logoImg = new Image();
           logoImg.crossOrigin = "anonymous";
-          logoImg.onload = () => {
-            const logoSize = size * 0.22;
-            const logoX = (size - logoSize) / 2;
-            const logoY = (size - logoSize) / 2;
+          await new Promise<void>((resolve, reject) => {
+            logoImg.onload = () => resolve();
+            logoImg.onerror = () => reject();
+            logoImg.src = style.logo!;
+          });
 
-            // White background for logo
-            ctx.fillStyle = style.backgroundColor;
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, logoSize / 2 + 8, 0, Math.PI * 2);
-            ctx.fill();
+          const logoSize = size * 0.22;
+          const logoX = (size - logoSize) / 2;
+          const logoY = (size - logoSize) / 2;
 
-            // Draw logo
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, logoSize / 2, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
-            ctx.restore();
-          };
-          logoImg.src = style.logo;
+          // White background circle for logo
+          ctx.fillStyle = style.backgroundColor;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, logoSize / 2 + 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Draw logo with circular clip
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, logoSize / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+          ctx.restore();
         }
       } catch (error) {
         console.error("QR generation error:", error);
@@ -123,9 +166,9 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
     };
 
     generateQR();
-  }, [data, style]);
+  }, [data, style, drawRoundedRect]);
 
-  const downloadQR = (format: "png" | "svg" | "jpeg") => {
+  const downloadQR = (format: "png" | "jpeg") => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -140,42 +183,20 @@ export default function QrPreview({ data, type, style }: QrPreviewProps) {
     if (!canvas) return;
 
     try {
-      canvas.toBlob(async (blob) => {
-        if (blob) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob }),
-          ]);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        }
-      });
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/png")
+      );
+      if (blob) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": blob }),
+        ]);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
     } catch (err) {
       console.error("Copy failed:", err);
     }
   };
-
-  // Helper for rounded rect
-  function roundRect(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number
-  ) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-    ctx.fill();
-  }
 
   return (
     <div className="flex flex-col items-center gap-6">
